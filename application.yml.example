@@ -1,0 +1,56 @@
+# Exemple de configuration pour book-service/src/main/resources/application.yml
+# 
+# À ajouter/modifier dans votre application.yml existant
+
+spring:
+  datasource:
+    url: jdbc:mysql://mysql:3306/bookdb
+    username: root
+    password: rootpassword
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+
+# Configuration Resilience4j
+resilience4j:
+  circuitbreaker:
+    instances:
+      pricingService:
+        registerHealthIndicator: true
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        waitDurationInOpenState: 5s
+        failureRateThreshold: 50
+        eventConsumerBufferSize: 10
+  retry:
+    instances:
+      pricingService:
+        maxAttempts: 3
+        waitDuration: 1000
+        retryExceptions:
+          - org.springframework.web.client.ResourceAccessException
+          - java.net.ConnectException
+
+# Configuration Actuator pour exposer les métriques
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "health,info,metrics"
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+  endpoint:
+    health:
+      show-details: always
+
+# Logging pour observer Resilience4j
+logging:
+  level:
+    io.github.resilience4j: INFO
+    com.example.bookservice: DEBUG
+
